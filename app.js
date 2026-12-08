@@ -1,7 +1,3 @@
-/* FilmVault - jQuery SPA using the TMDB API
- * Views are switched with hash routing (no page reloads):
- *   #/home  #/browse  #/search/<query>/<page>  #/detail/<movie|tv>/<id>  #/favorites
- */
 $(function () {
   'use strict';
 
