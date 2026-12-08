@@ -9,7 +9,7 @@ $(function () {
   // before running the application.
 
   // TMDB API configuration
-  const API_KEY = 'PASTE_YOUR_TMDB_API_KEY_HERE';
+  const API_KEY = '6a21046bd782cac103b7ff5c5b617a52';
   const API_BASE = 'https://api.themoviedb.org/3';
   const IMG_BASE = 'https://image.tmdb.org/t/p/';
 
