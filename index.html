@@ -33,7 +33,7 @@
   </header>
 
   <main id="main">
-    <!-- Status messages for screen readers -->
+    
     <div id="live-status" class="visually-hidden" role="status" aria-live="polite"></div>
 
     <div id="loading" class="loading" role="status" hidden>
@@ -46,7 +46,7 @@
       <button id="error-retry" class="btn" type="button">Try again</button>
     </div>
 
-    <!-- VIEW 1: Home / Discovery -->
+
     <section id="view-home" class="view" aria-labelledby="home-title" hidden>
       <h1 id="home-title" tabindex="-1">Discover movies &amp; TV</h1>
       <div class="tabs" role="group" aria-label="Choose a list">
@@ -94,11 +94,15 @@
       <nav id="search-pagination" class="pagination" aria-label="Search pagination"></nav>
     </section>
 
-    <!-- VIEW 3: Details -->
-    <section id="view-detail" class="view" aria-labelledby="detail-title" hidden>
-      <button type="button" class="btn btn-secondary" id="back-btn">&larr; Back</button>
-      <div id="detail-body"></div>
-    </section>
+    <section id="view-detail" class="view" aria-labelledby="detail-section-title" hidden>
+  <h2 id="detail-section-title" class="visually-hidden">Movie and TV Show Details</h2>
+
+  <button type="button" class="btn btn-secondary" id="back-btn">
+    ← Back
+  </button>
+
+  <div id="detail-body"></div>
+</section>
 
     <!-- VIEW 4: Favorites -->
     <section id="view-favorites" class="view" aria-labelledby="fav-title" hidden>
