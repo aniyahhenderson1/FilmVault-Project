@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FilmVault - discover, search and save movies and TV shows using the TMDB API.">
+  <title>FilmVault</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="logo" href="#/home" aria-label="FilmVault home">Film<span>Vault</span></a>
+
+    <nav aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><a href="#/home" data-nav="home">Home</a></li>
+        <li><a href="#/browse" data-nav="browse">Browse</a></li>
+        <li><a href="#/favorites" data-nav="favorites">Favorites <span id="fav-count" class="badge" aria-label="saved titles">0</span></a></li>
+      </ul>
+    </nav>
+
+    <form id="search-form" class="search-form" role="search" autocomplete="off">
+      <label for="search-input" class="visually-hidden">Search movies and TV shows</label>
+      <div class="search-wrap">
+        <input id="search-input" type="search" placeholder="Search movies &amp; TV shows"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
+        <ul id="suggestions" class="suggestions" role="listbox" aria-label="Search suggestions" hidden></ul>
+      </div>
+      <button type="submit" class="btn">Search</button>
+    </form>
+  </header>
+
+  <main id="main">
+    <!-- Status messages for screen readers -->
+    <div id="live-status" class="visually-hidden" role="status" aria-live="polite"></div>
+
+    <div id="loading" class="loading" role="status" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <span>Loading&hellip;</span>
+    </div>
+
+    <div id="error" class="error" role="alert" hidden>
+      <p id="error-msg"></p>
+      <button id="error-retry" class="btn" type="button">Try again</button>
+    </div>
+
+    <!-- VIEW 1: Home / Discovery -->
+    <section id="view-home" class="view" aria-labelledby="home-title" hidden>
+      <h1 id="home-title" tabindex="-1">Discover movies &amp; TV</h1>
+      <div class="tabs" role="group" aria-label="Choose a list">
+        <button class="tab" data-list="popular" aria-pressed="true">Popular</button>
+        <button class="tab" data-list="top_rated" aria-pressed="false">Top Rated</button>
+      </div>
+      <h2 class="section-title">Movies</h2>
+      <div id="home-movies" class="grid"></div>
+      <h2 class="section-title">TV Shows</h2>
+      <div id="home-tv" class="grid"></div>
+    </section>
+
+    <!-- VIEW 2: Browse / Search results -->
+    <section id="view-browse" class="view" aria-labelledby="browse-title" hidden>
+      <h1 id="browse-title" tabindex="-1">Browse</h1>
+      <form id="filter-form" class="filters">
+        <div class="field">
+          <label for="filter-type">Type</label>
+          <select id="filter-type">
+            <option value="movie">Movies</option>
+            <option value="tv">TV Shows</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-genre">Genre</label>
+          <select id="filter-genre"><option value="">All genres</option></select>
+        </div>
+        <div class="field">
+          <label for="filter-sort">Sort by</label>
+          <select id="filter-sort">
+            <option value="popularity.desc">Most popular</option>
+            <option value="vote_average.desc">Highest rated</option>
+            <option value="date.desc">Newest</option>
+            <option value="date.asc">Oldest</option>
+          </select>
+        </div>
+      </form>
+      <div id="browse-grid" class="grid"></div>
+      <nav id="pagination" class="pagination" aria-label="Pagination"></nav>
+    </section>
+
+    <section id="view-search" class="view" aria-labelledby="search-title" hidden>
+      <h1 id="search-title" tabindex="-1">Search results</h1>
+      <div id="search-grid" class="grid"></div>
+      <nav id="search-pagination" class="pagination" aria-label="Search pagination"></nav>
+    </section>
+
+    <!-- VIEW 3: Details -->
+    <section id="view-detail" class="view" aria-labelledby="detail-title" hidden>
+      <button type="button" class="btn btn-secondary" id="back-btn">&larr; Back</button>
+      <div id="detail-body"></div>
+    </section>
+
+    <!-- VIEW 4: Favorites -->
+    <section id="view-favorites" class="view" aria-labelledby="fav-title" hidden>
+      <h1 id="fav-title" tabindex="-1">My Favorites</h1>
+      <div id="fav-grid" class="grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>FilmVault &copy; 2026. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>
