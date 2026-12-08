@@ -5,9 +5,8 @@
 $(function () {
   'use strict';
 
-  // ====== CONFIG ======
-  // Get a free key at https://www.themoviedb.org/settings/api (v3 "API Key")
-  const API_KEY = 'YOUR_TMDB_API_KEY';
+
+  const API_KEY = '6a21046bd782cac103b7ff5c5b617a52';
   const API_BASE = 'https://api.themoviedb.org/3';
   const IMG_BASE = 'https://image.tmdb.org/t/p/';
   const FAV_KEY = 'filmvault_favorites';
