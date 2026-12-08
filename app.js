@@ -1,13 +1,28 @@
+
 $(function () {
   'use strict';
 
+  // ==========================================
+  // FILMVAULT - APPLICATION CONFIGURATION
+  // ==========================================
+  // Waits until the HTML document is fully loaded
+  // before running the application.
 
-  const API_KEY = '6a21046bd782cac103b7ff5c5b617a52';
+  // TMDB API configuration
+  const API_KEY = 'PASTE_YOUR_TMDB_API_KEY_HERE';
   const API_BASE = 'https://api.themoviedb.org/3';
   const IMG_BASE = 'https://image.tmdb.org/t/p/';
+
+  // Browser storage key for saved favorites
   const FAV_KEY = 'filmvault_favorites';
 
-  // ====== STATE ======
+
+  // ==========================================
+  // APPLICATION STATE
+  // ==========================================
+  // Stores information the application needs to remember
+  // while users navigate between different sections.
+
   const state = {
     homeList: 'popular',
     browse: { type: 'movie', genre: '', sort: 'popularity.desc', page: 1 },
@@ -15,11 +30,20 @@ $(function () {
     lastRetry: null
   };
 
-  // ====== HELPERS ======
+
+  // ==========================================
+  // HELPER FUNCTIONS
+  // ==========================================
+  // Reusable functions that support multiple features.
+
+  // Escapes text before inserting it into HTML.
+  // This helps prevent unsafe content from being rendered.
   function esc(str) {
     return $('<div>').text(str == null ? '' : String(str)).html();
   }
 
+  // Sends AJAX GET requests to the TMDB API.
+  // TMDB responds with JSON data containing movie and TV information.
   function api(path, params) {
     return $.ajax({
       url: API_BASE + path,
@@ -30,11 +54,14 @@ $(function () {
     });
   }
 
+  // Updates the live status message for accessibility.
   function announce(msg) { $('#live-status').text(msg); }
 
+  // Shows or hides the loading indicator.
   function showLoading() { $('#loading').prop('hidden', false); }
   function hideLoading() { $('#loading').prop('hidden', true); }
 
+  // Displays an error message and provides an optional retry action.
   function showError(xhr, retryFn) {
     let msg = 'Something went wrong. Please try again.';
     if (xhr && xhr.status === 401) msg = 'Invalid or missing TMDB API key. Check API_KEY in app.js.';
@@ -49,10 +76,13 @@ $(function () {
 
   function clearError() { $('#error').prop('hidden', true); }
 
+  // Builds a TMDB image URL when a poster is available.
   function posterUrl(path, size) {
     return path ? IMG_BASE + (size || 'w342') + path : null;
   }
 
+  // Gets the release year and title from an API result.
+  // Supports both movies and TV shows.
   function yearOf(item) {
     const d = item.release_date || item.first_air_date || '';
     return d ? d.slice(0, 4) : 'N/A';
@@ -60,18 +90,31 @@ $(function () {
 
   function titleOf(item) { return item.title || item.name || 'Untitled'; }
 
-  // ====== FAVORITES (localStorage) ======
+
+  // ==========================================
+  // FAVORITES - BROWSER LOCAL STORAGE
+  // ==========================================
+  // Allows users to save and remove favorite titles.
+  // Favorites remain saved in the browser after refreshing.
+
+  // Retrieves the saved favorites from localStorage.
   function getFavs() {
     try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; }
     catch (e) { return []; }
   }
+
+  // Saves the updated favorites list and refreshes the counter.
   function saveFavs(list) {
     try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) { /* storage unavailable */ }
     $('#fav-count').text(list.length);
   }
+
+  // Checks whether a movie or TV show is already a favorite.
   function isFav(type, id) {
     return getFavs().some(f => f.type === type && f.id === id);
   }
+
+  // Adds a title to favorites or removes it if already saved.
   function toggleFav(entry) {
     let favs = getFavs();
     const idx = favs.findIndex(f => f.type === entry.type && f.id === entry.id);
@@ -80,7 +123,14 @@ $(function () {
     saveFavs(favs);
   }
 
-  // ====== RENDERING ======
+
+  // ==========================================
+  // DYNAMIC CONTENT RENDERING
+  // ==========================================
+  // Converts information received from TMDB into
+  // movie and TV show cards displayed on the page.
+
+  // Creates the HTML for an individual movie or TV card.
   function cardHtml(item, type) {
     const id = item.id;
     const title = titleOf(item);
@@ -106,6 +156,7 @@ $(function () {
       '</article>';
   }
 
+  // Displays a collection of cards inside the selected page section.
   function renderGrid($el, items, type, emptyMsg) {
     if (!items.length) {
       $el.html('<p class="empty">' + esc(emptyMsg || 'No results found.') + '</p>');
@@ -114,6 +165,7 @@ $(function () {
     $el.html(items.map(i => cardHtml(i, i.media_type && i.media_type !== 'person' ? i.media_type : type)).join(''));
   }
 
+  // Creates Previous and Next buttons for navigating API results.
   function renderPagination($nav, page, totalPages, onChange) {
     const max = Math.min(totalPages || 1, 500); // TMDB caps at 500
     $nav.empty();
@@ -126,7 +178,14 @@ $(function () {
     $nav.append($prev, $info, $next);
   }
 
-  // ====== VIEW SWITCHING ======
+
+  // ==========================================
+  // SINGLE-PAGE APPLICATION NAVIGATION
+  // ==========================================
+  // Switches between application views without
+  // loading a completely new HTML page.
+  // jQuery hides the current view and displays the selected view.
+
   function showView(name, headingSelector, announceText) {
     $('.view').prop('hidden', true);
     $('#view-' + name).prop('hidden', false);
@@ -140,7 +199,14 @@ $(function () {
     window.scrollTo(0, 0);
   }
 
-  // ====== VIEW 1: HOME ======
+
+  // ==========================================
+  // VIEW 1: HOME
+  // ==========================================
+  // Loads popular movies and TV shows from TMDB.
+  // Two AJAX requests retrieve both sets of recommendations.
+  // Results are displayed dynamically without a page refresh.
+
   function loadHome() {
     showView('home', '#home-title', 'Home');
     const list = state.homeList;
@@ -154,6 +220,7 @@ $(function () {
       .always(hideLoading);
   }
 
+  // Allows users to switch between different recommendation lists.
   $('.tab').on('click', function () {
     state.homeList = $(this).data('list');
     $('.tab').attr('aria-pressed', 'false');
@@ -161,7 +228,15 @@ $(function () {
     loadHome();
   });
 
-  // ====== VIEW 2: BROWSE (genre filter, sort, pagination) ======
+
+  // ==========================================
+  // VIEW 2: BROWSE
+  // ==========================================
+  // Lets users explore movies and TV shows.
+  // Includes genre filters, sorting options, and pagination.
+
+  // Retrieves genre information from TMDB.
+  // Previously loaded genres are reused from application state.
   function loadGenres(type) {
     if (state.genres[type].length) return $.Deferred().resolve().promise();
     return api('/genre/' + type + '/list').done(function (res) {
@@ -169,6 +244,7 @@ $(function () {
     });
   }
 
+  // Populates the genre dropdown using the retrieved API data.
   function fillGenreSelect() {
     const type = state.browse.type;
     const $sel = $('#filter-genre').empty().append('<option value="">All genres</option>');
@@ -176,6 +252,7 @@ $(function () {
     $sel.val(state.browse.genre);
   }
 
+  // Loads the selected movie or TV category and applies filters.
   function loadBrowse() {
     showView('browse', '#browse-title', 'Browse');
     const b = state.browse;
@@ -208,6 +285,7 @@ $(function () {
       .always(hideLoading);
   }
 
+  // Updates the browse results when a filter changes.
   $('#filter-type').on('change', function () {
     state.browse.type = this.value; state.browse.genre = ''; state.browse.page = 1; loadBrowse();
   });
@@ -219,7 +297,13 @@ $(function () {
   });
   $('#filter-form').on('submit', e => e.preventDefault());
 
-  // ====== SEARCH RESULTS ======
+
+  // ==========================================
+  // SEARCH RESULTS
+  // ==========================================
+  // Searches TMDB for movies and TV shows.
+  // Results are displayed dynamically and can be paginated.
+
   function loadSearch(query, page) {
     page = page || 1;
     showView('search', '#search-title', 'Search results for ' + query);
@@ -238,6 +322,7 @@ $(function () {
       .always(hideLoading);
   }
 
+  // Handles search form submissions and validates user input.
   $('#search-form').on('submit', function (e) {
     e.preventDefault();
     const q = $.trim($('#search-input').val());
@@ -246,18 +331,28 @@ $(function () {
     location.hash = '#/search/' + encodeURIComponent(q) + '/1';
   });
 
-  // ====== SEARCH SUGGESTIONS (autocomplete) ======
+
+  // ==========================================
+  // SEARCH AUTOCOMPLETE
+  // ==========================================
+  // Displays suggestions while the user types.
+  // Uses a short delay to reduce unnecessary API requests.
+  // Supports keyboard navigation with the arrow keys,
+  // Enter to select, and Escape to close suggestions.
+
   let suggestTimer = null;
   let activeIdx = -1;
   const $input = $('#search-input');
   const $sug = $('#suggestions');
 
+  // Closes the suggestion list and resets its accessibility attributes.
   function hideSuggestions() {
     $sug.prop('hidden', true).empty();
     $input.attr('aria-expanded', 'false').removeAttr('aria-activedescendant');
     activeIdx = -1;
   }
 
+  // Tracks the currently highlighted autocomplete suggestion.
   function setActive(idx) {
     const $items = $sug.children('li');
     $items.attr('aria-selected', 'false');
@@ -270,6 +365,7 @@ $(function () {
     }
   }
 
+  // Requests matching titles after the user pauses typing.
   $input.on('input', function () {
     clearTimeout(suggestTimer);
     const q = $.trim(this.value);
@@ -291,6 +387,7 @@ $(function () {
     }, 300);
   });
 
+  // Allows users to navigate and select suggestions with the keyboard.
   $input.on('keydown', function (e) {
     const n = $sug.children('li').length;
     if (e.key === 'ArrowDown' && n) { e.preventDefault(); setActive((activeIdx + 1) % n); }
@@ -304,6 +401,7 @@ $(function () {
     }
   });
 
+  // Opens the selected title when a suggestion is clicked.
   $sug.on('mousedown', 'li', function (e) {
     e.preventDefault();
     const t = $(this).data('type'), id = $(this).data('id');
@@ -312,7 +410,15 @@ $(function () {
   });
   $input.on('blur', () => setTimeout(hideSuggestions, 150));
 
-  // ====== VIEW 3: DETAILS ======
+
+  // ==========================================
+  // VIEW 3: MOVIE AND TV DETAILS
+  // ==========================================
+  // Loads detailed information for a selected title.
+  // The request also retrieves credits and video information.
+  // Displays the poster, rating, genres, overview, cast,
+  // trailer link, and favorites control.
+
   function loadDetail(type, id) {
     showView('detail', null, 'Details');
     $('#detail-body').empty();
@@ -355,6 +461,7 @@ $(function () {
           '</div>'
         );
 
+        // Updates the favorites button when clicked.
         $('#detail-body .fav-toggle').on('click', function () {
           toggleFav({ id: d.id, type: type, title: title, poster: d.poster_path || '', rating: d.vote_average || 0, year: yearOf(d) });
           const now = isFav(type, d.id);
@@ -368,11 +475,19 @@ $(function () {
       .always(hideLoading);
   }
 
+  // Returns users to the previous view or the home page.
   $('#back-btn').on('click', function () {
     if (history.length > 1) history.back(); else location.hash = '#/home';
   });
 
-  // ====== VIEW 4: FAVORITES ======
+
+  // ==========================================
+  // VIEW 4: FAVORITES
+  // ==========================================
+  // Retrieves saved titles from localStorage
+  // and displays them in the favorites section.
+  // Displays an empty-state message when no titles are saved.
+
   function loadFavorites() {
     showView('favorites', '#fav-title', 'Favorites');
     const favs = getFavs();
@@ -387,7 +502,8 @@ $(function () {
     renderGrid($('#fav-grid'), items, 'movie');
   }
 
-  // Heart buttons on cards (delegated so it works for dynamic content)
+  // Handles favorite button clicks on dynamically created cards.
+  // Event delegation allows this to work with content added later.
   $(document).on('click', '.fav-btn', function (e) {
     e.preventDefault();
     const $b = $(this);
@@ -402,9 +518,27 @@ $(function () {
     if (location.hash === '#/favorites') loadFavorites();
   });
 
+
+  // ==========================================
+  // ERROR RECOVERY
+  // ==========================================
+  // Allows users to retry a failed request when possible.
   $('#error-retry').on('click', function () { if (state.lastRetry) { clearError(); state.lastRetry(); } });
 
-  // ====== ROUTER ======
+
+  // ==========================================
+  // APPLICATION ROUTER
+  // ==========================================
+  // Reads the URL hash and determines which view to display.
+  // Hash-based routing allows navigation without a full reload.
+  //
+  // Examples:
+  // #/home
+  // #/browse
+  // #/search/movie/1
+  // #/detail/movie/123
+  // #/favorites
+
   function route() {
     const parts = (location.hash || '#/home').replace(/^#\/?/, '').split('/');
     switch (parts[0]) {
@@ -419,7 +553,15 @@ $(function () {
     }
   }
 
+
+  // ==========================================
+  // APPLICATION INITIALIZATION
+  // ==========================================
+  // Listens for URL changes, initializes the favorites
+  // counter, and loads the first application view.
+
   $(window).on('hashchange', route);
-  saveFavs(getFavs()); // initialise badge count
+  saveFavs(getFavs());
   route();
+
 });
